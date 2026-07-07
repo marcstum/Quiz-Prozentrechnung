@@ -1,0 +1,391 @@
+﻿<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prozentrechnung Quiz - Klasse 6</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17212b;
+      --muted: #5f6b76;
+      --line: #d8e0e8;
+      --paper: #ffffff;
+      --soft: #f4f7fa;
+      --blue: #1f6feb;
+      --green: #1f8a4c;
+      --red: #c7392f;
+      --amber: #b46b00;
+      --focus: #8ab4ff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--ink);
+      background: #eaf0f6;
+      line-height: 1.45;
+    }
+
+    main {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: end;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.7rem, 2.7vw, 2.35rem);
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .scorebox {
+      min-width: 190px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+      text-align: right;
+    }
+
+    .scorebox strong {
+      display: block;
+      font-size: 1.45rem;
+    }
+
+    .progress-wrap {
+      height: 12px;
+      border-radius: 999px;
+      background: #dce5ee;
+      overflow: hidden;
+      border: 1px solid #c7d3de;
+      margin: 10px 0 22px;
+    }
+
+    .progress {
+      width: 0%;
+      height: 100%;
+      background: var(--blue);
+      transition: width 180ms ease;
+    }
+
+    .quiz { display: grid; gap: 14px; }
+
+    .question {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+      padding: 18px;
+    }
+
+    .question.done { border-color: #b8c8d7; }
+    .question.current { outline: 3px solid rgba(31, 111, 235, 0.18); }
+
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 8px;
+    }
+
+    h2 {
+      font-size: 1.15rem;
+      margin: 0 0 14px;
+      letter-spacing: 0;
+    }
+
+    .answer-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      font: inherit;
+      padding: 11px 12px;
+      border: 1px solid #aebac6;
+      border-radius: 6px;
+      background: #fff;
+    }
+
+    input[type="text"]:focus {
+      outline: 3px solid var(--focus);
+      border-color: var(--blue);
+    }
+
+    button {
+      min-height: 44px;
+      border: 0;
+      border-radius: 6px;
+      background: var(--blue);
+      color: white;
+      font: inherit;
+      font-weight: 700;
+      padding: 0 16px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    button:hover { filter: brightness(0.96); }
+
+    button:disabled {
+      background: #9aa9b8;
+      cursor: default;
+      filter: none;
+    }
+
+    .feedback {
+      display: none;
+      margin-top: 13px;
+      padding: 12px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--soft);
+    }
+
+    .feedback.show { display: block; }
+    .feedback.correct { border-color: #a8d8bd; background: #effaf3; }
+    .feedback.wrong { border-color: #f0b5af; background: #fff2f0; }
+    .feedback strong { color: var(--ink); }
+
+    .solution {
+      margin-top: 6px;
+      color: var(--muted);
+    }
+
+    .summary {
+      display: none;
+      margin-top: 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+      padding: 18px;
+    }
+
+    .summary.show { display: block; }
+    .summary h2 { margin-bottom: 6px; }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .secondary { background: #35495c; }
+
+    .hint {
+      color: var(--amber);
+      font-weight: 700;
+    }
+
+    @media (max-width: 680px) {
+      .topbar { grid-template-columns: 1fr; }
+      .scorebox { text-align: left; }
+      .answer-row { grid-template-columns: 1fr; }
+      button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="topbar" aria-label="Quizübersicht">
+      <div>
+        <h1>Prozentrechnung</h1>
+        <p class="subtitle">Online-Quiz für Jahrgangsstufe 6 am Gymnasium in Bayern</p>
+      </div>
+      <div class="scorebox" aria-live="polite">
+        <span>Punktestand</span>
+        <strong><span id="score">0</span> / <span id="total">12</span></strong>
+      </div>
+    </section>
+
+    <div class="progress-wrap" aria-label="Fortschritt">
+      <div class="progress" id="progress"></div>
+    </div>
+
+    <form class="quiz" id="quiz" autocomplete="off"></form>
+
+    <section class="summary" id="summary" aria-live="polite">
+      <h2>Auswertung</h2>
+      <p id="summaryText"></p>
+      <div class="actions">
+        <button type="button" class="secondary" id="retryWrong">Falsche Aufgaben erneut üben</button>
+        <button type="button" id="restart">Quiz neu starten</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const allQuestions = [
+      { level: "Einstieg", task: "Schreibe 25 % als Bruch. Kürze so weit wie möglich.", answers: ["1/4"], solution: "25 % = 25/100 = 1/4.", explain: "Prozent bedeutet Hundertstel. Deshalb sind 25 % gleich 25 von 100." },
+      { level: "Einstieg", task: "Schreibe 0,5 als Prozentzahl.", answers: ["50", "50%"], solution: "0,5 = 50 %.", explain: "Zum Umwandeln in Prozent rechnest du mal 100." },
+      { level: "Leicht", task: "Berechne 10 % von 80.", answers: ["8"], solution: "10 % von 80 sind 8.", explain: "10 % ist ein Zehntel. 80 : 10 = 8." },
+      { level: "Leicht", task: "Berechne 50 % von 36.", answers: ["18"], solution: "50 % von 36 sind 18.", explain: "50 % ist die Hälfte. Die Hälfte von 36 ist 18." },
+      { level: "Mittel", task: "Berechne 25 % von 64.", answers: ["16"], solution: "25 % von 64 sind 16.", explain: "25 % ist ein Viertel. 64 : 4 = 16." },
+      { level: "Mittel", task: "In einer Klasse sind 30 Kinder. 20 % davon kommen mit dem Fahrrad. Wie viele Kinder sind das?", answers: ["6"], solution: "Es sind 6 Kinder.", explain: "10 % von 30 sind 3, also sind 20 % doppelt so viel: 6." },
+      { level: "Mittel", task: "Ein Heft kostet 2 Euro. Der Preis wird um 10 % erhöht. Wie viel kostet es danach?", answers: ["2,20", "2.20", "2,20euro", "2.20euro", "2,2", "2.2"], solution: "Das Heft kostet danach 2,20 Euro.", explain: "10 % von 2 Euro sind 0,20 Euro. Neuer Preis: 2 Euro + 0,20 Euro = 2,20 Euro." },
+      { level: "Fortgeschritten", task: "Ein Pullover kostet 40 Euro. Er wird um 15 % reduziert. Wie viel Euro Rabatt gibt es?", answers: ["6", "6euro"], solution: "Der Rabatt beträgt 6 Euro.", explain: "10 % von 40 Euro sind 4 Euro, 5 % sind 2 Euro. Zusammen sind 15 % also 6 Euro." },
+      { level: "Fortgeschritten", task: "Von 200 Schülerinnen und Schülern spielen 35 % ein Instrument. Wie viele sind das?", answers: ["70"], solution: "70 Schülerinnen und Schueler spielen ein Instrument.", explain: "35 % von 200 = 35/100 mal 200 = 70." },
+      { level: "Knifflig", task: "Ein Buch kostet nach 20 % Rabatt noch 12 Euro. Wie viel kostete es vorher?", answers: ["15", "15euro"], solution: "Der ursprüngliche Preis war 15 Euro.", explain: "Nach 20 % Rabatt bleiben 80 %. Wenn 80 % = 12 Euro sind, dann sind 10 % = 1,50 Euro und 100 % = 15 Euro." },
+      { level: "Knifflig", task: "In einem Glas sind 250 ml Saft. 40 % davon werden getrunken. Wie viele ml bleiben übrig?", answers: ["150", "150ml"], solution: "Es bleiben 150 ml übrig.", explain: "40 % von 250 ml sind 100 ml. 250 ml - 100 ml = 150 ml." },
+      { level: "Herausforderung", task: "Eine Zahl wird zuerst um 10 % erhöht und danach um 10 % verringert. Startzahl ist 100. Wie groß ist die Zahl am Ende?", answers: ["99"], solution: "Am Ende ist die Zahl 99.", explain: "Nach der Erhöhung: 110. Davon 10 % weniger bedeutet 110 - 11 = 99." }
+    ];
+
+    let questions = [...allQuestions];
+    let answered = new Array(questions.length).fill(false);
+    let correct = new Array(questions.length).fill(false);
+
+    const quiz = document.getElementById("quiz");
+    const score = document.getElementById("score");
+    const total = document.getElementById("total");
+    const progress = document.getElementById("progress");
+    const summary = document.getElementById("summary");
+    const summaryText = document.getElementById("summaryText");
+    const retryWrong = document.getElementById("retryWrong");
+    const restart = document.getElementById("restart");
+
+    function normalize(value) {
+      return value.trim().toLowerCase().replace(/\s/g, "").replace(/€/g, "euro").replace(/,/g, ".");
+    }
+
+    function isCorrect(input, acceptedAnswers) {
+      const cleaned = normalize(input);
+      return acceptedAnswers.some(answer => normalize(answer) === cleaned);
+    }
+
+    function render() {
+      total.textContent = questions.length;
+      quiz.innerHTML = "";
+      questions.forEach((question, index) => {
+        const section = document.createElement("section");
+        section.className = "question" + (answered[index] ? " done" : "");
+        if (index === answered.findIndex(done => !done)) section.classList.add("current");
+        section.innerHTML = `
+          <div class="meta"><span>Aufgabe ${index + 1} von ${questions.length}</span><span>${question.level}</span></div>
+          <h2>${question.task}</h2>
+          <div class="answer-row">
+            <input type="text" aria-label="Antwort für Aufgabe ${index + 1}" ${answered[index] ? "disabled" : ""}>
+            <button type="button" ${answered[index] ? "disabled" : ""}>Antwort prüfen</button>
+          </div>
+          <div class="feedback"></div>
+        `;
+        const input = section.querySelector("input");
+        const button = section.querySelector("button");
+        const feedback = section.querySelector(".feedback");
+        if (answered[index]) showFeedback(feedback, index);
+        button.addEventListener("click", () => checkAnswer(index, input, button, feedback, section));
+        input.addEventListener("keydown", event => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            button.click();
+          }
+        });
+        quiz.append(section);
+      });
+      updateScore();
+      focusNextQuestion();
+    }
+
+    function checkAnswer(index, input, button, feedback, section) {
+      if (!input.value.trim()) {
+        feedback.className = "feedback show";
+        feedback.innerHTML = '<span class="hint">Bitte gib zuerst eine Antwort ein.</span>';
+        return;
+      }
+      answered[index] = true;
+      correct[index] = isCorrect(input.value, questions[index].answers);
+      input.disabled = true;
+      button.disabled = true;
+      section.classList.add("done");
+      section.classList.remove("current");
+      showFeedback(feedback, index);
+      updateScore();
+      markNextQuestion();
+      if (answered.every(Boolean)) showSummary(); else focusNextQuestion();
+    }
+
+    function showFeedback(feedback, index) {
+      const question = questions[index];
+      const ok = correct[index];
+      feedback.className = `feedback show ${ok ? "correct" : "wrong"}`;
+      feedback.innerHTML = `<strong>${ok ? "Richtig." : "Noch nicht richtig."}</strong><div class="solution">${question.solution}</div><div class="solution">${question.explain}</div>`;
+    }
+
+    function updateScore() {
+      const points = correct.filter(Boolean).length;
+      const done = answered.filter(Boolean).length;
+      score.textContent = points;
+      progress.style.width = `${(done / questions.length) * 100}%`;
+    }
+
+    function markNextQuestion() {
+      document.querySelectorAll(".question").forEach(card => card.classList.remove("current"));
+      const next = answered.findIndex(done => !done);
+      if (next >= 0) document.querySelectorAll(".question")[next].classList.add("current");
+    }
+
+    function focusNextQuestion() {
+      const next = answered.findIndex(done => !done);
+      if (next >= 0) document.querySelectorAll(".question")[next].querySelector("input").focus({ preventScroll: true });
+    }
+
+    function showSummary() {
+      const points = correct.filter(Boolean).length;
+      const percent = Math.round((points / questions.length) * 100);
+      let message = `Du hast ${points} von ${questions.length} Punkten erreicht (${percent} %). `;
+      if (percent >= 85) message += "Sehr stark: Du beherrschst die Grundlagen und auch die schwierigeren Aufgaben.";
+      else if (percent >= 65) message += "Gut gemacht: Die Grundlagen sitzen schon, ein paar Aufgaben kannst du noch üben.";
+      else if (percent >= 40) message += "Du bist auf dem Weg. Wiederhole besonders Grundwert, Prozentwert und Rabattaufgaben.";
+      else message += "Übe zuerst die einfachen Prozentumwandlungen und die Aufgaben mit 10 %, 25 % und 50 %.";
+      summaryText.textContent = message;
+      retryWrong.disabled = points === questions.length;
+      summary.classList.add("show");
+      summary.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    retryWrong.addEventListener("click", () => {
+      const wrongQuestions = questions.filter((_, index) => !correct[index]);
+      if (!wrongQuestions.length) return;
+      questions = wrongQuestions;
+      answered = new Array(questions.length).fill(false);
+      correct = new Array(questions.length).fill(false);
+      summary.classList.remove("show");
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    restart.addEventListener("click", () => {
+      questions = [...allQuestions];
+      answered = new Array(questions.length).fill(false);
+      correct = new Array(questions.length).fill(false);
+      summary.classList.remove("show");
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    render();
+  </script>
+</body>
+</html>
+
